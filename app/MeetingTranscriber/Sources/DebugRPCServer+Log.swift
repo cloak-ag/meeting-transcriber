@@ -74,6 +74,13 @@
         private var held: [RPCLogEntry] = []
         private var accepted = 0
 
+        /// Spelled out: Swift 6.2.0 makes the memberwise initializer private
+        /// because of the private stored properties above (Xcode 26 toolchains).
+        init(since: Date, limit: Int) {
+            self.since = since
+            self.limit = limit
+        }
+
         mutating func add(_ entry: RPCLogEntry) {
             guard entry.date >= since, Self.isAppLogSubsystem(entry.subsystem) else { return }
             accepted += 1
