@@ -1,7 +1,8 @@
 # Dual-engine transcription with per-span fallback
 
-Status: design, not started. Fork-only (`cloak-ag/meeting-transcriber`).
-Blocked on: a local toolchain that builds `main` (Xcode 27.x; see "Build prerequisite").
+Status: implemented (`FallbackTranscribingEngine`, `SpanQualityGate`). Fork-only
+(`cloak-ag/meeting-transcriber`). Differences from this design are listed under
+"As built" at the end.
 
 ## Goal
 
@@ -164,3 +165,28 @@ deterministic tie-break above is usually enough.
 (`Notification+SettingsWindow.swift`: main-actor-isolated `NSWindow.identifier`
 read from a nonisolated context). Upstream CI builds with Xcode 27.2. Install
 Xcode 27.x before starting; do not patch upstream files to fit the old toolchain.
+
+## As built (2026-12-01)
+
+- A wrapper engine (`FallbackTranscribingEngine`) instead of a pipeline stage:
+  `EngineController.activeTranscriptionEngine` returns it when the engine is
+  Parakeet and **Re-check weak passages with Whisper** is on (default on). No
+  queue stage changed. It runs VAD over the whole track itself.
+- Replaced windows are widened to the edges of the Parakeet segments they cut
+  through (`SpanQualityGate.expand`), and overlapping replacements are deduped;
+  otherwise a sentence crossing a window edge appeared twice.
+- Choice when both versions fail: lower severity (hard flags x2 + soft flags)
+  wins, ties keep Parakeet. Words per second is not a tie-break: Whisper text
+  invented over noise is always wordy and won with it in testing.
+- WhisperKit segments carry a confidence, `exp(avgLogprob) * (1 - noSpeechProb)`,
+  so invented text gets soft flags too.
+- Language hint for WhisperKit: the pinned Settings language, else the passing
+  neighbours' language when both sides agree, else the meeting's main language.
+- Reports: `~/Library/Application Support/MeetingTranscriber/fallback-reports/`
+  (the job's work dir is deleted when it ends). No transcript text in them.
+- Verified end to end on a 5-minute Portuguese clip with 30 s of reversed speech
+  spliced in: the reversed span keeps Parakeet (WhisperKit returned nothing in the
+  forced language), an under-transcribed real span is replaced (9 -> 25 words),
+  no duplicated text, a few seconds of overhead with WhisperKit warm.
+- Not run: the repo test suite (needs Xcode 27). `SpanQualityGateTests` were run
+  in a standalone package against the same source file (19/19).

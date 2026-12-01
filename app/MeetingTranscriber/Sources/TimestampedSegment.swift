@@ -20,17 +20,26 @@ struct TimestampedSegment: Codable {
     /// recoverable from the stored segments, and diarization still sees the
     /// timing. Only the rendered transcript leaves them out.
     var suppressed: Bool = false
+    /// Mean token confidence (0...1) when the engine reports one (Parakeet);
+    /// nil otherwise. Read by `SpanQualityGate` to pick spans for the
+    /// fallback engine. Optional and decoded with `decodeIfPresent` so
+    /// segments persisted before it existed stay readable.
+    var confidence: Float?
 
     /// Spelled out because a synthesized decoder requires every key, defaults or
     /// not. `suppressed` is new on a shape that is already persisted in speaker
     /// naming data, and a throwing decode there would discard the whole file and
     /// with it a job's pending naming.
-    init(start: TimeInterval, end: TimeInterval, text: String, speaker: String = "", suppressed: Bool = false) {
+    init(
+        start: TimeInterval, end: TimeInterval, text: String, speaker: String = "", suppressed: Bool = false,
+        confidence: Float? = nil,
+    ) {
         self.start = start
         self.end = end
         self.text = text
         self.speaker = speaker
         self.suppressed = suppressed
+        self.confidence = confidence
     }
 
     init(from decoder: any Decoder) throws {
@@ -40,6 +49,7 @@ struct TimestampedSegment: Codable {
         text = try container.decode(String.self, forKey: .text)
         speaker = try container.decodeIfPresent(String.self, forKey: .speaker) ?? ""
         suppressed = try container.decodeIfPresent(Bool.self, forKey: .suppressed) ?? false
+        confidence = try container.decodeIfPresent(Float.self, forKey: .confidence)
     }
 }
 

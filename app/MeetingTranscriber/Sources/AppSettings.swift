@@ -447,6 +447,14 @@ final class AppSettings { // swiftlint:disable:this type_body_length
         didSet { defaults.set(parakeetLanguage, forKey: "parakeetLanguage") }
     }
 
+    /// With Parakeet as the engine, re-transcribe the spans whose Parakeet
+    /// output fails `SpanQualityGate` with WhisperKit and keep the better
+    /// version (`FallbackTranscribingEngine`). On by default: WhisperKit only
+    /// loads when a span fails.
+    var transcriptionFallbackEnabled: Bool {
+        didSet { defaults.set(transcriptionFallbackEnabled, forKey: "transcriptionFallbackEnabled") }
+    }
+
     private(set) var customVocabularyPath: String {
         didSet { defaults.set(customVocabularyPath, forKey: "customVocabularyPath") }
     }
@@ -1028,6 +1036,7 @@ final class AppSettings { // swiftlint:disable:this type_body_length
         whisperKitCustomModelValidation = .notConfigured
         whisperLanguage = defaults.object(forKey: "whisperLanguage") as? String ?? ""
         parakeetLanguage = defaults.object(forKey: "parakeetLanguage") as? String ?? ""
+        transcriptionFallbackEnabled = defaults.bool(forKey: "transcriptionFallbackEnabled", default: true)
         customVocabularyPath = defaults.string(forKey: "customVocabularyPath") ?? ""
         customVocabularyBookmark = defaults.data(forKey: "customVocabularyBookmark")
         if let stored = defaults.flag(forKey: "customVocabularyEnabled") {

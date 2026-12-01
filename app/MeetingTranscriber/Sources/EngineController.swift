@@ -26,6 +26,8 @@ import Observation
 final class EngineController {
     let whisperKit: WhisperKitEngine
     let parakeetEngine: ParakeetEngine
+    /// Parakeet with WhisperKit re-decoding the spans Parakeet got wrong.
+    let fallbackEngine: FallbackTranscribingEngine
     /// The Settings row for WhisperKit models earlier builds left in
     /// `Documents`, built once here rather than on every Settings body pass.
     let legacyWhisperModels: LegacyWhisperModelsState?
@@ -113,6 +115,9 @@ final class EngineController {
         self.warmupQueue = warmupQueue
         self.whisperKit = Self.makeWhisperKit()
         self.parakeetEngine = Self.makeParakeet()
+        self.fallbackEngine = FallbackTranscribingEngine(
+            primary: parakeetEngine, fallback: whisperKit, vadThreshold: settings.vadThreshold,
+        )
         self.legacyWhisperModels = Self.makeLegacyWhisperModels(settings: settings)
 
         // Bring engines in line with the current settings up front so the first
@@ -126,7 +131,7 @@ final class EngineController {
     var activeTranscriptionEngine: any TranscribingEngine {
         switch settings.transcriptionEngine {
         case .parakeet:
-            parakeetEngine
+            settings.transcriptionFallbackEnabled ? fallbackEngine : parakeetEngine
 
         case .whisperKit:
             whisperKit
@@ -216,6 +221,14 @@ final class EngineController {
             if parakeetEngine.customVocabularyBookmark != nextBookmark { parakeetEngine.customVocabularyBookmark = nextBookmark }
             let nextLang = settings.parakeetLanguageOrNil
             if parakeetEngine.language != nextLang { parakeetEngine.language = nextLang }
+            // The fallback decodes with WhisperKit: keep its model and pinned
+            // language in line with Settings even while Parakeet is active.
+            if settings.transcriptionFallbackEnabled {
+                let model = settings.whisperKitModelSelection
+                whisperKit.applyModelVariant(model.variant, origin: model.origin)
+                let whisperLang = settings.whisperLanguageOrNil
+                if whisperKit.language != whisperLang { whisperKit.language = whisperLang }
+            }
         }
     }
 
@@ -295,6 +308,7 @@ final class EngineController {
             _ = settings.customVocabularyBookmark
             _ = settings.customVocabularyEnabled
             _ = settings.parakeetLanguage
+            _ = settings.transcriptionFallbackEnabled
         } onChange: { [weak self] in
             Task { @MainActor in
                 guard let self, generation == self.observationGeneration else { return }

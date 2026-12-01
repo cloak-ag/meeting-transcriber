@@ -147,6 +147,11 @@ struct TranscriptionSettingsView: View {
                     Text(lang.label).tag(lang.code)
                 }
             }
+            Toggle("Re-check weak passages with Whisper", isOn: $settings.transcriptionFallbackEnabled)
+                .help(
+                    "Passages Parakeet got wrong (speech with no words, the wrong language, loops, low confidence) "
+                        + "are transcribed again with WhisperKit and the better version is kept.",
+                )
         }
     }
 

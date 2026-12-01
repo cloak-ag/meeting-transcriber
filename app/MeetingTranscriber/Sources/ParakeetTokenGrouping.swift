@@ -53,8 +53,11 @@ enum ParakeetTokenGrouping {
         guard !timings.isEmpty else { return nil }
         let text = timings.map(\.token).joined().trimmingCharacters(in: whitespace)
         guard !text.isEmpty else { return nil }
+        let confidence = timings.map(\.confidence).reduce(0, +) / Float(timings.count)
         // swiftlint:disable:next force_unwrapping
-        return TimestampedSegment(start: timings.first!.startTime, end: timings.last!.endTime, text: text)
+        return TimestampedSegment(
+            start: timings.first!.startTime, end: timings.last!.endTime, text: text, confidence: confidence,
+        )
     }
 
     private static func isBlank(_ token: String) -> Bool {

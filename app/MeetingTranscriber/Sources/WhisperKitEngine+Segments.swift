@@ -36,8 +36,20 @@ extension WhisperKitEngine {
                 start: TimeInterval(segment.start),
                 end: TimeInterval(segment.end),
                 text: text,
+                confidence: confidence(avgLogprob: segment.avgLogprob, noSpeechProb: segment.noSpeechProb),
             ))
         }
         return segments
+    }
+
+    /// A 0...1 confidence from Whisper's own scores: the geometric-mean token
+    /// probability (`exp(avgLogprob)`), discounted by the chance the window held
+    /// no speech. Fluent text invented over noise (a known Whisper failure)
+    /// scores low here even when it reads well, which is what lets
+    /// `SpanQualityGate` refuse it.
+    static func confidence(avgLogprob: Float, noSpeechProb: Float) -> Float {
+        guard avgLogprob.isFinite, noSpeechProb.isFinite else { return 0 }
+        let tokenProbability = Float(exp(Double(min(avgLogprob, 0))))
+        return tokenProbability * (1 - min(max(noSpeechProb, 0), 1))
     }
 }
