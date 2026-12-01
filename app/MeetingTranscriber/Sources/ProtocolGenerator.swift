@@ -33,6 +33,10 @@ enum ProtocolGenerator {
     static let protocolPrompt = """
     You are a professional meeting minute taker.
     Create a structured meeting protocol in {LANGUAGE} from the following transcript.
+    Write the whole protocol, headings included, in {LANGUAGE}, even when the transcript
+    is in another language; keep names, product names and technical terms as spoken.
+    The transcript is machine-generated: use context to fix obviously misheard names
+    and terms, and say so in the summary when parts are too garbled to trust.
 
     Return ONLY the finished Markdown document - no explanations, no introduction,
     no comments before or after.

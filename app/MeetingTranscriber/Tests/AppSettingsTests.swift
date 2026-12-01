@@ -351,19 +351,19 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(fresh.protocolProvider, .openAICompatible)
     }
 
-    func testTranscriptOutputOptionsDefaultToEnabled() {
-        XCTAssertTrue(settings.includeFullTranscriptInProtocol)
+    func testTranscriptOutputOptionsDefaults() {
+        XCTAssertFalse(settings.includeFullTranscriptInProtocol, "notes stay in the notes language; the raw transcript is saved separately")
         XCTAssertTrue(settings.saveRawTranscriptSeparately)
     }
 
     func testTranscriptOutputOptionsPersist() {
-        settings.includeFullTranscriptInProtocol = false
+        settings.includeFullTranscriptInProtocol = true
         settings.saveRawTranscriptSeparately = false
-        XCTAssertEqual(defaults.object(forKey: "includeFullTranscriptInProtocol") as? Bool, false)
+        XCTAssertEqual(defaults.object(forKey: "includeFullTranscriptInProtocol") as? Bool, true)
         XCTAssertEqual(defaults.object(forKey: "saveRawTranscriptSeparately") as? Bool, false)
 
         let fresh = AppSettings(defaults: defaults)
-        XCTAssertFalse(fresh.includeFullTranscriptInProtocol)
+        XCTAssertTrue(fresh.includeFullTranscriptInProtocol)
         XCTAssertFalse(fresh.saveRawTranscriptSeparately)
     }
 

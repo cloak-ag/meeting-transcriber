@@ -43,7 +43,7 @@
             // A representative default from each sub-object — enough to prove
             // the projection reads live values, not hardcoded zeros.
             XCTAssertTrue(s.detection.watchTeams)
-            XCTAssertFalse(s.detection.autoWatch)
+            XCTAssertTrue(s.detection.autoWatch)
             XCTAssertEqual(s.detection.pollIntervalSeconds, 3.0)
             XCTAssertEqual(s.recording.endGraceSeconds, 15.0)
             XCTAssertFalse(s.recording.recordOnly)
@@ -54,14 +54,14 @@
             XCTAssertFalse(s.recording.liveTranscriptFileEnabled)
             XCTAssertEqual(s.recording.asymmetricSilenceWarningSeconds, 90.0)
             XCTAssertEqual(s.transcription.engine, "whisperKit")
-            XCTAssertEqual(s.transcription.whisperLanguage, "de")
+            XCTAssertEqual(s.transcription.whisperLanguage, "", "auto-detect by default")
             XCTAssertFalse(s.transcription.customVocabularyEnabled)
             XCTAssertTrue(s.diarization.diarize)
             XCTAssertEqual(s.diarization.mode, "offline")
             XCTAssertEqual(s.diarization.numSpeakers, 0)
             XCTAssertFalse(s.diarization.vadEnabled)
             XCTAssertEqual(s.diarization.clusterThreshold, AppSettings.DiarizerTuningDefaults.clusterThreshold)
-            XCTAssertEqual(s.protocolGeneration.language, "German")
+            XCTAssertEqual(s.protocolGeneration.language, "English")
             XCTAssertTrue(s.updates.checkForUpdates)
             XCTAssertFalse(s.updates.includePreReleases)
         }
@@ -170,7 +170,7 @@
             // Fresh suite → no custom bookmark → effective dir is the default.
             XCTAssertFalse(s.output.hasCustomDirectory)
             XCTAssertEqual(s.output.directory, AppPaths.downloadsProtocolsDir.path)
-            XCTAssertTrue(s.output.includeFullTranscriptInProtocol)
+            XCTAssertFalse(s.output.includeFullTranscriptInProtocol)
             XCTAssertTrue(s.output.saveRawTranscriptSeparately)
             XCTAssertFalse(s.output.useAITitleForFilenames, "off by default: names keep their timestamp")
             XCTAssertFalse(s.output.compressKeptRecordings)

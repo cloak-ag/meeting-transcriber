@@ -996,7 +996,7 @@ final class AppSettings { // swiftlint:disable:this type_body_length
         watchWhatsApp = defaults.bool(forKey: "watchWhatsApp", default: false)
         watchSlack = defaults.bool(forKey: "watchSlack", default: false)
         watchCustomApps = defaults.stringArray(forKey: "watchCustomApps") ?? []
-        autoWatch = defaults.bool(forKey: "autoWatch", default: false)
+        autoWatch = defaults.bool(forKey: "autoWatch", default: true)
 
         pollInterval = defaults.object(forKey: "pollInterval") as? Double ?? 3.0
         endGrace = defaults.object(forKey: "endGrace") as? Double ?? 15.0
@@ -1026,7 +1026,7 @@ final class AppSettings { // swiftlint:disable:this type_body_length
         whisperKitCustomModelFolderPath = defaults.string(forKey: "whisperKitCustomModelFolderPath") ?? ""
         whisperKitCustomModelFolderBookmark = defaults.data(forKey: "whisperKitCustomModelFolderBookmark")
         whisperKitCustomModelValidation = .notConfigured
-        whisperLanguage = defaults.object(forKey: "whisperLanguage") as? String ?? "de"
+        whisperLanguage = defaults.object(forKey: "whisperLanguage") as? String ?? ""
         parakeetLanguage = defaults.object(forKey: "parakeetLanguage") as? String ?? ""
         customVocabularyPath = defaults.string(forKey: "customVocabularyPath") ?? ""
         customVocabularyBookmark = defaults.data(forKey: "customVocabularyBookmark")
@@ -1074,11 +1074,11 @@ final class AppSettings { // swiftlint:disable:this type_body_length
             protocolProvider = storedProvider ?? .claudeCLI
             claudeBin = defaults.object(forKey: "claudeBin") as? String ?? "claude"
         #endif
-        protocolLanguage = defaults.string(forKey: "protocolLanguage") ?? "German"
+        protocolLanguage = defaults.string(forKey: "protocolLanguage") ?? "English"
         notifyOnMeetingNotesFailure = defaults.bool(forKey: "notifyOnMeetingNotesFailure", default: true)
         defaultProtocolTemplate = ProtocolTemplateID(storedValue: defaults.string(forKey: Self.defaultProtocolTemplateKey) ?? "")
         templateEditorBundleIdentifier = defaults.string(forKey: "templateEditorBundleIdentifier")
-        includeFullTranscriptInProtocol = defaults.bool(forKey: "includeFullTranscriptInProtocol", default: true)
+        includeFullTranscriptInProtocol = defaults.bool(forKey: "includeFullTranscriptInProtocol", default: false)
         saveRawTranscriptSeparately = defaults.bool(forKey: "saveRawTranscriptSeparately", default: true)
         useAITitleForFilenames = defaults.bool(forKey: "useAITitleForFilenames", default: false)
         recordingRetentionEnabled = defaults.bool(forKey: "recordingRetentionEnabled", default: false)
